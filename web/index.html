@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#182a23">
+    <meta name="theme-color" content="#0b0f17">
     <title>Quoridor · 围墙棋</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/static/style.css">
@@ -14,7 +14,7 @@
         <header class="topbar">
             <a class="brand" href="/" aria-label="Quoridor 首页">
                 <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                <span>Quoridor</span>
+                <span class="brand-text"><b>Quoridor</b><small>围墙棋 · AI Arena</small></span>
             </a>
             <nav class="top-nav" aria-label="页面导航">
                 <a href="#settings">对局设置</a>
@@ -24,11 +24,6 @@
         </header>
 
         <main>
-            <div class="intro">
-                <h1>围墙棋<span aria-hidden="true">.</span></h1>
-                <p>移动棋子或筑墙，率先抵达对岸。</p>
-            </div>
-
             <div class="layout">
                 <section id="game-table" class="workspace" aria-label="Quoridor 对局">
                     <div class="workspace-top">
@@ -37,20 +32,6 @@
                             <span id="turn-dot" class="dot"></span><span id="turn-text">准备棋盘</span>
                         </div>
                     </div>
-
-                    <div class="players">
-                        <div id="player-0" class="player p0">
-                            <span class="pawn-icon" aria-hidden="true"></span>
-                            <div><div id="name-0" class="player-name">玩家一</div><div class="player-meta">先手 · 目标下方</div></div>
-                            <div class="wall-count"><strong id="walls-0">10</strong><span>剩余墙</span></div>
-                        </div>
-                        <div id="player-1" class="player p1">
-                            <span class="pawn-icon" aria-hidden="true"></span>
-                            <div><div id="name-1" class="player-name">玩家二</div><div class="player-meta">后手 · 目标上方</div></div>
-                            <div class="wall-count"><strong id="walls-1">10</strong><span>剩余墙</span></div>
-                        </div>
-                    </div>
-
                     <div id="watch-controls" class="watch-controls" hidden>
                         <button id="watch-toggle" class="secondary" type="button">继续观战</button>
                         <button id="watch-step" class="secondary" type="button">单步</button>
@@ -63,27 +44,24 @@
                         </label>
                     </div>
 
-                    <div class="board-tools">
-                        <div id="move-tools" class="segment tool-segment" role="group" aria-label="行动类型">
-                            <button id="tool-move" class="selected" type="button" aria-pressed="true"><i class="tool-icon move-icon" aria-hidden="true"></i>走棋</button>
-                            <button id="tool-horizontal" type="button" aria-pressed="false"><i class="tool-icon wall-icon" aria-hidden="true"></i>横墙</button>
-                            <button id="tool-vertical" type="button" aria-pressed="false"><i class="tool-icon wall-icon vertical" aria-hidden="true"></i>竖墙</button>
+                    <div id="player-1" class="player p1 top-player">
+                            <span class="pawn-icon" aria-hidden="true"></span>
+                            <div><div id="name-1" class="player-name">玩家二</div><div class="player-meta">后手 · 目标上方</div></div>
+                            <div class="wall-count"><strong id="walls-1">10</strong><span>剩余墙</span></div>
                         </div>
-                        <span class="step-count"><strong id="step-count">0</strong> 步</span>
-                    </div>
 
                     <div id="board-area" class="board-area">
                         <svg id="board" viewBox="0 0 600 600" role="group" aria-label="九乘九棋盘">
                             <defs>
                                 <radialGradient id="pawn-green" cx="34%" cy="27%" r="74%">
-                                    <stop stop-color="#b8ecc4"/>
-                                    <stop offset=".56" stop-color="#60aa79"/>
-                                    <stop offset="1" stop-color="#245736"/>
+                                    <stop stop-color="#c9ffe6"/>
+                                    <stop offset=".56" stop-color="#34d3a0"/>
+                                    <stop offset="1" stop-color="#0d6b52"/>
                                 </radialGradient>
                                 <radialGradient id="pawn-gold" cx="34%" cy="27%" r="74%">
-                                    <stop stop-color="#ffedc1"/>
-                                    <stop offset=".56" stop-color="#e8b663"/>
-                                    <stop offset="1" stop-color="#9c612c"/>
+                                    <stop stop-color="#fff0cf"/>
+                                    <stop offset=".56" stop-color="#ffb547"/>
+                                    <stop offset="1" stop-color="#b3630f"/>
                                 </radialGradient>
                             </defs>
                             <g id="board-position"></g>
@@ -93,6 +71,19 @@
                         </div>
                     </div>
 
+                    <div id="player-0" class="player p0 bottom-player">
+                            <span class="pawn-icon" aria-hidden="true"></span>
+                            <div><div id="name-0" class="player-name">玩家一</div><div class="player-meta">先手 · 目标下方</div></div>
+                            <div class="wall-count"><strong id="walls-0">10</strong><span>剩余墙</span></div>
+                        </div>
+                                        <div class="board-tools">
+                        <div id="move-tools" class="segment tool-segment" role="group" aria-label="行动类型">
+                            <button id="tool-move" class="selected" type="button" aria-pressed="true"><i class="tool-icon move-icon" aria-hidden="true"></i>走棋</button>
+                            <button id="tool-horizontal" type="button" aria-pressed="false"><i class="tool-icon wall-icon" aria-hidden="true"></i>横墙</button>
+                            <button id="tool-vertical" type="button" aria-pressed="false"><i class="tool-icon wall-icon vertical" aria-hidden="true"></i>竖墙</button>
+                        </div>
+                        <span class="step-count"><strong id="step-count">0</strong> 步</span>
+                    </div>
                     <p id="board-caption" class="board-caption">点击高亮格子移动。</p>
                     <div id="match-actions" class="match-actions">
                         <button id="undo" class="secondary" type="button" disabled>悔棋</button>

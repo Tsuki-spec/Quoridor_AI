@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const svgNS = "http://www.w3.org/2000/svg";
-const colors = ["#96d9ad", "#f3bc73"];
+const colors = ["#34d3a0", "#ffb547"];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const positionLayer = $("board-position");
 let state = null,
@@ -238,8 +238,8 @@ function drawBoard(animate = false) {
         const piece = svgElement("g", {});
         piece.append(
             svgElement("circle", {r: 20, fill: player === 0 ? "url(#pawn-green)" : "url(#pawn-gold)",
-                stroke: player === 0 ? "#173b29" : "#694220", "stroke-width": 1.5}),
-            svgElement("circle", {r: 15, fill: "none", stroke: "#fff2d4", opacity: .38})
+                stroke: player === 0 ? "#0a4a39" : "#7a4309", "stroke-width": 1.5}),
+            svgElement("circle", {r: 15, fill: "none", stroke: "#ffffff", opacity: .45})
         );
         pawn.append(piece);
         board.append(pawn);
@@ -902,7 +902,7 @@ async function initialize() {
         $("service-text").textContent = "本地服务已连接";
     } catch (error) {
         $("service-text").textContent = "本地服务未连接";
-        $("service-dot").style.background = "#bd6660";
+        $("service-dot").style.background = "#ff6b6b";
         toast(error.message, true);
     } finally {
         setBusy(false);
