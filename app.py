@@ -1,5 +1,5 @@
 """
-author: cms
+Claude Generate
 date: 2026/10/11
 File introduction: Local web interface for human-versus-AI and two-player Quoridor games.
 """

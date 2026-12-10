@@ -1,5 +1,4 @@
 """
-author: cms
 date: 2026/10/11
 File introduction: Quoridor's game rules, action encoding and input planes for the policy-value network.
 

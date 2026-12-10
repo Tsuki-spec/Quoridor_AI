@@ -1,3 +1,4 @@
+// Claude Generate
 const $ = id => document.getElementById(id);
 const svgNS = "http://www.w3.org/2000/svg";
 const colors = ["#34d3a0", "#ffb547"];

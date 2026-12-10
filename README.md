@@ -125,12 +125,7 @@ python3 train.py
 
 ## 随附模型
 
-| 文件 | 用途 |
-| --- | --- |
-| `models/quoridor-resnet-b4-c64.weights.h5` | 当前默认的策略校准版。 |
-| `models/archive/quoridor-critic-v5-b4-c64.weights.h5` | 校准前的原版，可用于回滚和对比。 |
-| `models/archive/quoridor-strength-v3-b4-c64.weights.h5` | 较早的七通道版本，用于旧权重兼容性检查。 |
-| `models/archive/quoridor-route-v4-b4-c64.weights.h5` | 对照候选，标准开局执后曾获胜。 |
+默认权重位于 `models/quoridor-resnet-b4-c64.weights.h5`，可用于网页对战和续训。
 
 原版权重使用 192 局教师对局与 559 个重新标注的局面校准价值头。当前权重由它进一步校准得到：保留残差主干和价值头，将最后的策略 Dense 层权重、偏置除以 2，使策略先验更平缓，给其他走法更多搜索机会。该变化已保存在默认权重中，无需修改搜索参数；它与自对弈落子采样的 `TEMPERATURE` 不同。
 
@@ -138,7 +133,7 @@ python3 train.py
 
 本轮保持默认权重不变，改进叶节点的两步攻防估值。目标在观察最终对局结果前从 65% 降为 60%，即 60 局至少获胜 36 局。没有降低对手难度。
 
-使用提前固定的 [holdout65_openings.json](tests/holdout65_openings.json)：30 个合法非终局开局，每个开局交换先后手，新旧搜索各 60 局。该组开局未参与本轮调参，并排除了旧测试集及已有评测棋谱中的相同起点；早期已丢弃的训练数据无法检查。双方使用相同的默认权重、FP32 精度、每步最多 128 次模拟、`c_puct = 1.5`、`prior_mix = 0.05`、`heuristic_mix = 0.15`、`repetition_penalty = 0.2`。对手仍为标准 Alpha-Beta（深度 3、每步最多 0.6 秒），步数上限为 200，包含预设开局。
+使用提前固定的 30 个合法非终局开局（开局序列见完整评测报告），每个开局交换先后手，新旧搜索各 60 局。该组开局未参与本轮调参，并排除了旧测试集及已有评测棋谱中的相同起点；早期已丢弃的训练数据无法检查。双方使用相同的默认权重、FP32 精度、每步最多 128 次模拟、`c_puct = 1.5`、`prior_mix = 0.05`、`heuristic_mix = 0.15`、`repetition_penalty = 0.2`。对手仍为标准 Alpha-Beta（深度 3、每步最多 0.6 秒），步数上限为 200，包含预设开局。
 
 | 搜索 | 胜 | 负 | 平 | 胜率 |
 | --- | --- | --- | --- | --- |
@@ -155,7 +150,7 @@ python3 train.py
 
 ### 历史权重对照（2026-11-11）
 
-2026-11-11 的独立对照采用 [validation_openings.json](tests/validation_openings.json) 中的 20 个预设合法开局（前 6～16 步），每个开局交换先后手，每个模型共 40 局。筛选候选时没有使用这组对局结果。双方使用相同搜索实现，每步最多 128 次模拟，步数上限为 200，包含预设开局；对手为未经修改的标准 Alpha-Beta（深度 3、每步最多 0.6 秒）。
+2026-11-11 的独立对照采用 20 个预设合法开局（前 6～16 步），每个开局交换先后手，每个模型共 40 局。筛选候选时没有使用这组对局结果。双方使用相同搜索实现，每步最多 128 次模拟，步数上限为 200，包含预设开局；对手为未经修改的标准 Alpha-Beta（深度 3、每步最多 0.6 秒）。
 
 | 权重 | 胜 | 负 | 平 | 胜率 |
 | --- | --- | --- | --- | --- |
@@ -181,36 +176,6 @@ python3 train.py
 66692dd57145278380751a483837c9dd501344542c48e0754baa5e62f3ca726a
 ```
 
-## 测试与评测
-
-无需 GPU 或权重的 38 项回归测试，覆盖规则、两种经典搜索、AlphaZero 搜索、强制胜负回传、两步估值的视角与缓存、墙合法性缓存、固定评测开局、双进程自对弈、网页 API 和棋谱回放：
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-检查真实模型的距离特征、旧权重迁移、单个与批量推理、保存载入和一次续训，需要默认权重及上一版备份：
-
-```bash
-python3 tests/verify_model.py
-```
-
-与标准 Alpha-Beta 交换先后手对战，并保存可回放棋谱：
-
-```bash
-python3 tests/evaluate_ai.py
-```
-
-在评测脚本顶部修改算法、难度、模型、搜索次数、`MAX_MOVES` 和可选的 `OPENING` 动作序列。结果摘要写入 `records/evaluation.json`，完整棋谱保存为同目录下的独立 JSON 文件。
-
-将 `OPENINGS_FILE` 设为 `BASE_DIR / "tests/holdout65_openings.json"`，可对本轮固定的 30 个开局交换先后手对战，共 60 局。文件名保留最初的 65% 目标，最终验收目标已在观察结果前降为 60%。`validation_openings.json` 和 `arena_openings.json` 已用于开发，不作为新候选的独立验证。保持模型、搜索次数和对手难度一致再比较成绩；报告会记录模型 SHA256 和搜索代码摘要。对照原版权重时，将 `MODEL_PATH` 改为 `models/archive/quoridor-critic-v5-b4-c64.weights.h5`；若要单独比较本轮搜索改动，双方应使用相同权重，旧搜索设置 `tactical_mix = 0`。
-
-本次独立对照使用 8 个进程合并 GPU 推理；此脚本通过网页 API 顺序运行，计时和推理批量不同，复测数字可能变化。
-
-[tests/benchmark.py](tests/benchmark.py) 提供并行评测的 `run_arena(agents, openings, output, workers=8)`。每个 agent 配置包含 `weights`、`module` 和传给 `MCTS` 的 `search` 参数；由带 `if __name__ == "__main__":` 保护的 Python 脚本调用。它使用 CPU 子进程搜索、主进程批量 GPU 推理，逐局保存完整报告，并检查评测期间源码与权重没有变化。两种搜索使用同一个权重文件，旧版可设置 `tactical_mix = 0`，新版设置 `0.5`。
-
-`OPPONENT_DIFFICULTY` 指定 Alpha-Beta 对手难度，默认 `"normal"`。改成 `"hard"` 可用深度 5、每步最多 1.8 秒的对手做更强的对照；不同难度的结果分别记录。
-
 ## 规则与动作编号
 
 棋盘为 9×9，双方各有 10 堵墙。玩家 0 从上向下到达第 8 行，玩家 1 从下向上到达第 0 行，率先到达目标行任意格获胜。放墙不能重叠、交叉或切断任何一方的全部通路；相邻对手可直跳，直跳受阻时按规则斜跳。
@@ -234,9 +199,8 @@ Quoridor/
 ├── policy_value_net.py     # Keras 残差网络与路径特征
 ├── search.py               # 无需模型的 MCTS 与 Alpha-Beta
 ├── web/                    # 网页前端
-├── models/                 # 默认权重与必要的对照权重
+├── models/                 # 默认权重与网页载入的权重
 ├── records/                # 棋谱与评测摘要
-├── tests/                  # 回归测试、模型检查与对战评测
 ├── requirements.txt        # 主要依赖
 ├── requirements-lock.txt   # 已验证环境的完整版本
 └── README.md               # 使用说明

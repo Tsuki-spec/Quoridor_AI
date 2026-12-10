@@ -1,5 +1,4 @@
 """
-author: cms
 date: 2026/10/11
 File introduction: TensorFlow / Keras residual network with policy and value heads.
 """

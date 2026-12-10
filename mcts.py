@@ -1,5 +1,4 @@
 """
-author: cms
 date: 2026/10/11
 File introduction: Monte Carlo Tree Search guided by a policy-value network.
 """

@@ -1,5 +1,4 @@
 """
-author: cms
 date: 2026/11/10
 File introduction: Model-free MCTS and iterative-deepening Alpha-Beta for Quoridor.
 """

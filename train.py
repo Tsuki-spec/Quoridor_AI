@@ -1,5 +1,4 @@
 """
-author: cms
 date: 2026/10/11
 File introduction: AlphaZero self-play training from the standard Quoridor opening.
 """
